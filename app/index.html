@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elite Haus booking app</title>
+<meta name="claude:search" content="Mobile booking app for Elite Haus Media, a real estate photography and video studio in Orlando. Agents pick a shoot type and property size, see package prices, then continue to the Aryeo order form. Dark, with gold accents and a twilight home photo. Also called a home screen web app or PWA.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Book real estate photography, video and 3D tours with Elite Haus Media in Orlando and Central Florida.">
+<meta name="theme-color" content="#0E0E0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elite Haus">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0E0E0F;--card:#191816;--line:#35312A;--ink:#F5F1EA;--soft:#BDB7AC;--gold:#C5A46D;--pale:#E2C99A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,10vw,52px)}h2{font-size:32px}p{margin:0}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+.page{padding-top:calc(28px + env(safe-area-inset-top,0px));padding-bottom:32px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 24px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#0E0E0F;font-weight:600;text-decoration:none;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#6A6255}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main>
+<section id="v-home">
+<style>
+.hero{position:relative;min-height:min(560px,72vh);display:flex;flex-direction:column;justify-content:space-between;background:#1b1a22 url(img/hero.jpg) 46% 50%/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,15,.6),rgba(14,14,15,0) 32%,rgba(14,14,15,.25) 50%,#0E0E0F 98%)}
+.hero>*{position:relative;z-index:1;width:100%}
+.logo{padding-top:calc(20px + env(safe-area-inset-top,0px))}.logo img{height:36px;display:block}
+.hero h1{margin-bottom:10px}.hero p{margin-bottom:20px;max-width:34ch}
+.types{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.types button{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;width:100%;padding:14px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:left}
+.types img{width:76px;height:60px;object-fit:cover;border-radius:8px;display:block}
+.types b{display:block;font-weight:600}.types small{font-size:14px;color:var(--soft);line-height:1.35;display:block}
+.types span.from{color:var(--pale);font-weight:600;white-space:nowrap;font-size:15px}
+.note{margin-top:28px;padding:20px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.note h2{font-size:26px;margin-bottom:6px}.note .btn{margin-top:16px}
+</style>
+<div class="hero">
+<div class="wrap logo"><img src="img/logo.svg" alt="Elite Haus Media"></div>
+<div class="wrap"><h1>Book your next shoot</h1><p>Photos, film and 3D tours for your listing. Photos delivered in 24 hours.</p><button class="btn" data-go="book">See prices and book</button></div>
+</div>
+<div class="wrap">
+<div class="note" id="again" hidden><h2>Book it again</h2><p class="soft" id="againText"></p><button class="btn ghost" id="againBtn">Use this package</button></div>
+<h2 style="margin-top:32px">What are you listing?</h2>
+<ul class="types" id="types"></ul>
+<div class="note" id="install"><h2>Add this to your phone</h2><p class="soft">Keep Elite Haus on your home screen and book in a couple of taps.</p><button class="btn ghost" id="installBtn">Show me how</button></div>
+</div>
+</section>
+
+<section id="v-book" class="page wrap" hidden>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chips button{min-height:46px;padding:8px 16px;border-radius:999px;border:1px solid #57503F;background:none;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#0E0E0F;border-color:var(--ink);font-weight:600}
+.lab{margin-top:24px;font-weight:600}
+.pk{border-top:1px solid var(--line);padding:22px 0}
+.pk .top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.pk h3{font-size:28px}.pk .num{font-size:36px;color:var(--pale)}
+.tag{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#0E0E0F;font-size:13px;font-weight:600}
+.pk details{margin:10px 0 16px}.pk summary{min-height:44px;display:flex;align-items:center;color:var(--pale);cursor:pointer;list-style:none}
+.pk summary::-webkit-details-marker{display:none}.pk summary::after{content:"+";margin-left:8px;font-size:20px}.pk details[open] summary::after{content:"\2212"}
+.pk ul{margin:0;padding-left:20px;color:var(--soft)}.pk li{margin:4px 0}
+#packs{margin-top:28px}.quote{padding:20px 0;border-top:1px solid var(--line)}.quote .btn{margin-top:14px}
+</style>
+<h1>Pick your package</h1>
+<p class="lab" id="l1">Shoot type</p><div class="chips" id="kinds" role="group" aria-labelledby="l1"></div>
+<div id="sizeBox"><p class="lab" id="l2">Home size</p><div class="chips" id="sizes" role="group" aria-labelledby="l2"></div></div>
+<div id="packs" aria-live="polite"></div>
+<div class="quote"><p id="quoteText"></p><button class="btn ghost" data-go="contact">Ask for a quote</button><p class="soft" style="margin-top:16px;font-size:14px">Travel outside our standard Central Florida area may add a fee. Your final total shows on the order form.</p></div>
+</section>
+
+<section id="v-listings" class="page wrap" hidden>
+<style>
+.pic{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;display:block;margin:22px 0}
+.can{margin:0 0 24px;padding:0;list-style:none;border-top:1px solid var(--line)}.can li{padding:14px 0;border-bottom:1px solid var(--line)}
+</style>
+<h1>My listings</h1>
+<img class="pic" src="img/living.jpg" alt="Bright open living room with beamed ceiling and a lake view">
+<ul class="can"><li>Download photos, video and floor plans</li><li>Check orders and upcoming appointments</li><li>Share your property websites</li></ul>
+<a class="btn" href="https://bookelitehaus.aryeo.com/portal" target="_blank" rel="noopener">Open my portal</a>
+<p class="soft" style="margin-top:14px">Sign in with the email you used to book.</p>
+</section>
+
+<section id="v-contact" class="page wrap" hidden>
+<style>
+.ways{margin:24px 0 32px;border-top:1px solid var(--line)}
+.ways a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:64px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.ways b{font-weight:600}.ways span{color:var(--pale);text-align:right;overflow-wrap:anywhere}
+</style>
+<h1>Talk to Lafa</h1>
+<p class="soft" style="margin-top:12px">Custom quote, rush job or a question about a listing. Reach out directly.</p>
+<div class="ways">
+<a href="sms:+14074932575"><b>Text</b><span>407.493.2575</span></a>
+<a href="tel:+14074932575"><b>Call</b><span>407.493.2575</span></a>
+<a href="mailto:Lafa@elitehausmedia.com"><b>Email</b><span>Lafa@elitehausmedia.com</span></a>
+<a href="https://instagram.com/elitehausmedia" target="_blank" rel="noopener"><b>Instagram</b><span>@elitehausmedia</span></a>
+<a href="https://g.page/r/CRwKNTH9pnosEBM/review" target="_blank" rel="noopener"><b>Google</b><span>Leave a review</span></a>
+</div>
+<h2>Where we shoot</h2>
+<p class="soft" style="margin-top:10px">Orlando and Central Florida, including Dr. Phillips, Windermere, Winter Garden, Lake Nona, Clermont, Kissimmee, Davenport and Winter Park.</p>
+</section>
+</main>
+
+<style>
+.bar{position:fixed;inset:auto 0 0;background:#141312;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.bar div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;text-decoration:none;font-size:13px;color:var(--soft)}
+.bar a[aria-current]{color:var(--pale);font-weight:600}.bar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:90%;background:#1D1B18;color:var(--ink);border-radius:22px 22px 0 0}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.sheet{padding:28px 22px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet ol{padding-left:22px;margin:16px 0 22px}.sheet li{margin:10px 0}.sheet .btn+.btn{margin-top:10px}
+</style>
+<nav class="bar" aria-label="Main"><div>
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+<a href="#book"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 3v5M16 3v5M4 11h16"/></svg>Book</a>
+<a href="#listings"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg>My listings</a>
+<a href="#contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Contact</a>
+</div></nav>
+
+<dialog id="go" aria-labelledby="goH"><div class="sheet">
+<h2 id="goH"></h2><p id="goP" style="margin-top:8px;color:var(--pale)"></p>
+<ol><li>Enter the property address.</li><li id="goPick"></li><li>Choose your date and time, then confirm.</li></ol>
+<a class="btn" id="goLink" target="_blank" rel="noopener">Continue to order form</a>
+<button class="btn ghost" data-close>Go back</button>
+</div></dialog>
+
+<dialog id="how" aria-labelledby="howH"><div class="sheet">
+<h2 id="howH">Add to your home screen</h2>
+<p class="lab">iPhone</p><ol><li>Open this page in Safari and tap the Share button.</li><li>Choose Add to Home Screen.</li><li>Tap Add. The Elite Haus icon appears with your apps.</li></ol>
+<p class="lab">Android</p><ol><li>Open this page in Chrome and tap the three-dot menu.</li><li>Choose Add to Home screen, then Install.</li></ol>
+<button class="btn" data-close>Got it</button>
+</div></dialog>
+
+<script>
+{
+/* ---------- EDIT PRICES AND LINKS HERE ---------- */
+const F='https://bookelitehaus.aryeo.com/order-forms/';
+const HOME=['Up to 2,000 sq ft','2,001–3,500 sq ft','3,501–5,000 sq ft','5,001–6,500 sq ft'];
+const KINDS={
+ listing:{name:'Listing',from:149,desc:'Homes and condos for sale',img:'estate',form:F+'01a2b841-6f7e-75be-9429-d4f9fd8eda7c',label:'Home size',sizes:HOME,
+  quote:'Over 6,500 sq ft? Choose Elite Black, or ask us for a custom quote.',packs:[
+  {name:'Zillow Package',tag:'Most popular',p:[289,379,469,559],inc:['Interior and exterior photography','5–10 aerial photos','Zillow 3D Home Tour','Measured 2D floor plan','Two virtual twilight images','Property website','24-hour photo delivery']},
+  {name:'Listing Photography',p:[149,199,249,299],inc:['Interior and exterior photography','5–10 aerial photos','Blue-sky and TV-screen editing','MLS-ready and full-resolution files','Property website','24-hour delivery']},
+  {name:'Listing Impact',p:[499,549,599,649],inc:['Interior, exterior and aerial photography','Listing video, horizontal or vertical','Aerial video footage','Two virtual twilight images','Property website']},
+  {name:'Complete Luxury',p:[749,849,949,1099],inc:['Listing and aerial photography','Premium property film','Aerial video footage','Zillow 3D Home Tour or Matterport','Measured 2D floor plan','Two virtual twilight images','Property website']}]},
+ black:{name:'Elite Black',from:1350,desc:'Luxury homes, filmed day to dusk',img:'hero',form:F+'01a2b844-abe3-7424-bb1e-ba57af4321be',label:'Home size',sizes:['Up to 5,000 sq ft','5,001–10,000 sq ft'],
+  quote:'Homes over 10,000 sq ft are quoted individually.',packs:[
+  {name:'Elite Black',tag:'New for 2027',p:[1350,1800],inc:['Everything in Complete Luxury','Day-to-night video transition','4–6 real twilight photos','Agent on camera, optional','Two visits in one day. We confirm the dusk time with you.']}]},
+ rental:{name:'Vacation rental',from:279,desc:'Airbnb, Vrbo and short-term stays',img:'living',form:F+'01a2b843-902e-76d4-b295-5d53aefd66a2',label:'Bedrooms',sizes:['Up to 5','6–9','10–15'],
+  quote:'16 or more bedrooms, or several properties? Ask us for a custom quote.',packs:[
+  {name:'Vacation Home & Short-Term Rental Photography',p:[279,379,549],inc:['Every bedroom and sleeping space','Pool, game room and themed spaces','10–15 detail and lifestyle images','5–10 aerial photos','Commercial-use license','48-hour delivery']}]},
+ land:{name:'Land',from:175,desc:'Vacant lots and acreage',form:F+'01a2b844-1aa3-7d37-b6cc-477207d111b0',sizes:[],
+  quote:'Large tract or development site? Ask us for a custom quote.',packs:[
+  {name:'Land Showcase',p:[349],inc:['Aerial and ground photos','Property-line outlines','60-second drone video']},
+  {name:'Land Essentials',p:[175],inc:['10–15 aerial photos','Front ground shot when available','Property-line outlines']}]}
+};
+/* ------------------------------------------------ */
+const $=i=>document.getElementById(i),usd=n=>'$'+n.toLocaleString('en-US');
+const store={get(){try{return JSON.parse(localStorage.getItem('ehm-last'))}catch{return null}},set(v){try{localStorage.setItem('ehm-last',JSON.stringify(v))}catch{}}};
+let kind='listing',size=0;
+
+$('types').innerHTML=Object.entries(KINDS).map(([k,v])=>`<li><button data-kind="${k}">${v.img?`<img src="img/${v.img}-t.jpg" alt="">`:`<svg viewBox="0 0 76 60" width="76" height="60" aria-hidden="true" style="border-radius:8px;display:block"><path fill="#26352a" d="M0 0h76v60H0z"/><path fill="#3f5a3d" d="M0 34l30-12 46 16v22H0z"/><path fill="none" stroke="#E2C99A" stroke-width="2" stroke-dasharray="5 3" d="M16 40l22-12 24 10-18 14z"/></svg>`}<span><b>${v.name}</b><small>${v.desc}</small></span><span class="from">From ${usd(v.from)}</span></button></li>`).join('');
+
+function draw(){
+ const K=KINDS[kind];
+ $('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===kind}">${v.name}</button>`).join('');
+ $('sizeBox').hidden=!K.sizes.length;$('l2').textContent=K.label||'';
+ $('sizes').innerHTML=K.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===size}">${s}</button>`).join('');
+ $('packs').innerHTML=K.packs.map((p,i)=>`<article class="pk">${p.tag?`<span class="tag">${p.tag}</span>`:''}<div class="top"><h3>${p.name}</h3><span class="num">${usd(p.p[size])}</span></div><details><summary>What's included</summary><ul>${p.inc.map(x=>`<li>${x}</li>`).join('')}</ul></details><button class="btn" data-p="${i}">Book this package</button></article>`).join('');
+ $('quoteText').textContent=K.quote;
+}
+function pick(k,s=0){kind=k;size=s;draw()}
+function sheet(i){
+ const K=KINDS[kind],p=K.packs[i],s=K.sizes[size],unit=kind==='rental'?' bedrooms':'';
+ $('goH').textContent=p.name;$('goP').textContent=(s?s+unit+' · ':'')+usd(p.p[size]);
+ $('goPick').textContent=`Under Services, select ${p.name}.`;
+ $('goLink').href=K.form;$('goLink').onclick=()=>{store.set({kind,size,pack:p.name});again();setTimeout(()=>$('go').close(),300)};
+ $('go').showModal();
+}
+function again(){
+ const l=store.get(),K=l&&KINDS[l.kind],p=K&&K.packs.find(x=>x.name===l.pack),ok=p&&p.p[l.size]!=null;
+ $('again').hidden=!ok;if(!ok)return;
+ $('againText').textContent=[p.name,K.sizes[l.size]&&K.sizes[l.size]+(l.kind==='rental'?' bedrooms':''),usd(p.p[l.size])].filter(Boolean).join(' · ');
+ $('againBtn').onclick=()=>{pick(l.kind,l.size);go('book');sheet(K.packs.indexOf(p))};
+}
+const V=['home','book','listings','contact'];
+function show(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ V.forEach(x=>$('v-'+x).hidden=x!==v);
+ document.querySelectorAll('.bar a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+function go(v){if(location.hash==='#'+v)show();else location.hash=v;V.forEach(x=>$('v-'+x).hidden=x!==v)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);if(d.kind){pick(d.kind);go('book')}if(d.k){pick(d.k);$('kinds').querySelector(`[data-k="${d.k}"]`).focus()}
+ if(d.s){size=+d.s;draw();$('sizes').children[size].focus()}if(d.p)sheet(+d.p);if('close'in d)b.closest('dialog').close()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+addEventListener('hashchange',show);
+
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('installBtn').textContent='Add to home screen'});
+$('installBtn').onclick=async()=>{if(!ask)return $('how').showModal();ask.prompt();await ask.userChoice;ask=null;$('installBtn').textContent='Show me how'};
+addEventListener('appinstalled',()=>$('install').hidden=true);
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
+draw();again();show();
+try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
+}
+</script>
+</body>
+</html>
